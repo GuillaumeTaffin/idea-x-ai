@@ -1,7 +1,7 @@
-import dev.cloudgt.ideaxai.build.LivePluginExtension
-import dev.cloudgt.ideaxai.build.LivePluginInstall
-import dev.cloudgt.ideaxai.build.LivePluginShim
-import dev.cloudgt.ideaxai.build.livePluginsFolder
+import dev.cloudgt.ideaxai.gradle.LivePluginExtension
+import dev.cloudgt.ideaxai.gradle.LivePluginInstall
+import dev.cloudgt.ideaxai.gradle.LivePluginShim
+import dev.cloudgt.ideaxai.gradle.livePluginsFolder
 
 plugins {
     id("ideaxai.ide")
