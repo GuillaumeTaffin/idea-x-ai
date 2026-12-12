@@ -2,8 +2,10 @@ package dev.cloudgt.ideaxai.kit.web
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.html.button
-import kotlinx.html.span
+import org.xmlet.htmlapifaster.button
+import org.xmlet.htmlapifaster.span
+import org.xmlet.htmlflow.datastar.attributes.dataOn
+import org.xmlet.htmlflow.datastar.events.Click
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -28,10 +30,10 @@ class WebHostTest {
             theme = theme,
             actions = mapOf("increment" to { count.update { it + 1 } }),
         ) { value ->
-            span { +"count $value" }
+            span { text("count $value") }
             button {
-                attributes["data-on:click"] = action("increment")
-                +"+"
+                dataOn(Click) { action("increment") }
+                text("+")
             }
         }
     private val host = WebHost(listOf(page), keepAlive = 50.milliseconds)

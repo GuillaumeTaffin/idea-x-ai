@@ -10,7 +10,7 @@ AI tooling for IntelliJ IDEA, as a set of small plugins that share one shape. Fo
 | `kit/web` | Loopback web host, page model and theme contract | no |
 | `kit/ide` | JCEF panel, IDE theme, tool window and action helpers | yes |
 | `plugins/<name>/core` | State, events and reducer of a plugin | no |
-| `plugins/<name>/web` | Its pages, rendered in Kotlin with `kotlinx.html` | no |
+| `plugins/<name>/web` | Its pages, rendered in Kotlin with [HtmlFlow](https://github.com/xmlet/HtmlFlow) and its Datastar DSL | no |
 | `plugins/<name>` | Its IDE layer and the `load` function LivePlugin calls | yes |
 | `build-logic` | Convention plugins: `ideaxai.kotlin`, `ideaxai.ide`, `ideaxai.live-plugin` | |
 
@@ -19,6 +19,8 @@ AI tooling for IntelliJ IDEA, as a set of small plugins that share one shape. Fo
 ## How a page works
 
 State lives in Kotlin. A page is a function from state to HTML. The browser opens one event stream, and each state or theme change sends the new HTML, which [Datastar](https://data-star.dev) morphs into the page. A button posts to a named action, which changes the state.
+
+HtmlFlow escapes text but writes attribute values as given. Pass any attribute value that is not a constant through `attributeValue`.
 
 Each plugin serves its pages from an HTTP server inside the IDE process. It listens on `127.0.0.1` only, on a random port, and every address starts with a secret generated at launch. Requests with another `Host`, another `Origin` or a cross-site `Sec-Fetch-Site` are refused.
 

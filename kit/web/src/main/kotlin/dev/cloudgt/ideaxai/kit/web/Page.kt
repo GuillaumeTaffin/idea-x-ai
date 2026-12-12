@@ -1,23 +1,25 @@
 package dev.cloudgt.ideaxai.kit.web
 
 import dev.datastar.kotlin.sdk.blocking.Request
+import htmlflow.HtmlFlow
+import htmlflow.HtmlPage
+import htmlflow.html
+import htmlflow.l
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import kotlinx.html.MAIN
-import kotlinx.html.body
-import kotlinx.html.head
-import kotlinx.html.html
-import kotlinx.html.id
-import kotlinx.html.lang
-import kotlinx.html.main
-import kotlinx.html.meta
-import kotlinx.html.script
-import kotlinx.html.stream.createHTML
-import kotlinx.html.style
-import kotlinx.html.title
-import kotlinx.html.unsafe
+import org.xmlet.htmlapifaster.EnumTypeScriptType
+import org.xmlet.htmlapifaster.Main
+import org.xmlet.htmlapifaster.body
+import org.xmlet.htmlapifaster.head
+import org.xmlet.htmlapifaster.meta
+import org.xmlet.htmlapifaster.script
+import org.xmlet.htmlapifaster.style
+import org.xmlet.htmlapifaster.title
+import org.xmlet.htmlflow.datastar.attributes.dataInit
+import org.xmlet.htmlflow.datastar.builders.ExpressionScope
+import org.xmlet.htmlflow.datastar.expressions.DataStarAction
 
 const val APP_ELEMENT = "app"
 const val EVENTS_ROUTE = "events"
@@ -30,39 +32,55 @@ class Page<S>(
     val theme: StateFlow<Theme>,
     val styles: String = "",
     val actions: Map<String, (Request) -> Unit> = emptyMap(),
-    val view: MAIN.(S) -> Unit,
+    val view: Main<HtmlPage>.(S) -> Unit,
 ) {
     init {
         require(name.matches(Regex("[a-z0-9-]+"))) { "A page name is lowercase letters, digits and dashes, got '$name'" }
     }
 
     fun document(): String =
-        "<!doctype html>" +
-            createHTML(prettyPrint = false).html {
-                lang = "en"
+        render {
+            html {
+                attrLang("en")
                 head {
-                    meta(charset = "utf-8")
-                    title(this@Page.title)
-                    unsafe { +theme.value.styleElement() }
-                    style { unsafe { +(BASE_STYLES + styles) } }
-                    script(type = "module", src = "../${WebHost.ASSETS_ROUTE}/${WebHost.DATASTAR_ASSET}") {}
+                    meta { attrCharset("utf-8") }
+                    title { text(this@Page.title) }
+                    raw(theme.value.styleElement())
+                    style { raw(BASE_STYLES + styles) }
+                    script {
+                        attrType(EnumTypeScriptType.MODULE)
+                        attrSrc("../${WebHost.ASSETS_ROUTE}/${WebHost.DATASTAR_ASSET}")
+                    }
                 }
                 body {
-                    attributes["data-init"] = "@get('$EVENTS_ROUTE')"
-                    unsafe { +fragment(state.value) }
+                    dataInit { get(EVENTS_ROUTE) }
+                    raw(fragment(state.value))
                 }
             }
+        }
 
     fun fragment(state: S): String =
-        createHTML(prettyPrint = false).main {
-            id = APP_ELEMENT
-            view(state)
+        render {
+            Main(this)
+                .apply {
+                    attrId(APP_ELEMENT)
+                    view(state)
+                }.l
         }
 
     fun patches(): Flow<String> = merge(theme.map { it.styleElement() }, state.map { fragment(it) })
 }
 
-fun action(name: String): String = "@post('$ACTIONS_ROUTE/$name')"
+fun ExpressionScope.action(name: String): DataStarAction = post("$ACTIONS_ROUTE/$name")
+
+fun attributeValue(value: String): String =
+    value
+        .replace("&", "&amp;")
+        .replace("\"", "&quot;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+
+private fun render(block: HtmlPage.() -> Unit): String = StringBuilder().also { HtmlFlow.doc(it).setIndented(false).block() }.toString()
 
 private const val BASE_STYLES =
     "*{box-sizing:border-box}" +

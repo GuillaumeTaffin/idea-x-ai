@@ -4,5 +4,5 @@ plugins {
 
 dependencies {
     api(project(":datastar"))
-    api(libs.kotlinx.html)
+    api(libs.htmlflow.datastar)
 }

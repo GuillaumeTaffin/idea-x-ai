@@ -1,10 +1,5 @@
 package dev.cloudgt.ideaxai.kit.web
 
-import kotlinx.html.id
-import kotlinx.html.stream.createHTML
-import kotlinx.html.style
-import kotlinx.html.unsafe
-
 const val THEME_ELEMENT = "ideaxai-theme"
 
 data class Theme(
@@ -60,15 +55,10 @@ data class Theme(
 }
 
 fun Theme.styleElement(): String =
-    createHTML(prettyPrint = false).style {
-        id = THEME_ELEMENT
-        unsafe {
-            +variables.entries.joinToString(
-                separator = "",
-                prefix = ":root{color-scheme:${if (dark) "dark" else "light"};",
-                postfix = "}",
-            ) { (name, value) -> "$name:${declarationValue(value)};" }
-        }
-    }
+    variables.entries.joinToString(
+        separator = "",
+        prefix = "<style id=\"$THEME_ELEMENT\">:root{color-scheme:${if (dark) "dark" else "light"};",
+        postfix = "}</style>",
+    ) { (name, value) -> "$name:${declarationValue(value)};" }
 
 private fun declarationValue(value: String): String = value.filterNot { it in "<>{};\n\r" }

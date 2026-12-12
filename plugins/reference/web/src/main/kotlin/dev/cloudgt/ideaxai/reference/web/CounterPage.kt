@@ -7,12 +7,13 @@ import dev.cloudgt.ideaxai.reference.core.Counter
 import dev.cloudgt.ideaxai.reference.core.CounterEvent
 import dev.cloudgt.ideaxai.reference.core.CounterStore
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.html.button
-import kotlinx.html.classes
-import kotlinx.html.div
-import kotlinx.html.h1
-import kotlinx.html.output
-import kotlinx.html.p
+import org.xmlet.htmlapifaster.button
+import org.xmlet.htmlapifaster.div
+import org.xmlet.htmlapifaster.h1
+import org.xmlet.htmlapifaster.output
+import org.xmlet.htmlapifaster.p
+import org.xmlet.htmlflow.datastar.attributes.dataOn
+import org.xmlet.htmlflow.datastar.events.Click
 
 const val COUNTER_PAGE = "counter"
 
@@ -33,22 +34,22 @@ fun counterPage(
                 "reset" to { store.dispatch(CounterEvent.Reset) },
             ),
     ) { counter ->
-        h1 { +"Reference" }
-        p { +"The counter lives in Kotlin. The IDE action and these buttons change it, and the page follows." }
-        output { +counter.count.toString() }
+        h1 { text("Reference") }
+        p { text("The counter lives in Kotlin. The IDE action and these buttons change it, and the page follows.") }
+        output { text(counter.count) }
         div {
             button {
-                attributes["data-on:click"] = action("decrement")
-                +"−"
+                dataOn(Click) { action("decrement") }
+                text("−")
             }
             button {
-                attributes["data-on:click"] = action("reset")
-                +"Reset"
+                dataOn(Click) { action("reset") }
+                text("Reset")
             }
             button {
-                classes = setOf("primary")
-                attributes["data-on:click"] = action("increment")
-                +"+"
+                attrClass("primary")
+                dataOn(Click) { action("increment") }
+                text("+")
             }
         }
     }
